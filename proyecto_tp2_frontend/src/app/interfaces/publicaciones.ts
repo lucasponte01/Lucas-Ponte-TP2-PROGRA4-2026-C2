@@ -3,7 +3,7 @@ export interface Publicacion {
   titulo: string;
   mensaje: string;
   imagen?: string;
-  usuario:{nombreUsuario:string};
+  usuario:{nombreUsuario:string , _id:string};
   likesCount?: number;   
   likes?: string[];     
   activo?: boolean;
