@@ -53,8 +53,50 @@
     <div class="error-banner">{{ error() }}</div>
   }
 
-  @for (publi of publicaciones(); track publi._id) {
-      <app-publicaciones-ind [publi]="publi" (like)="darLike($event)" (delete)="eliminarPublicacion($event)"></app-publicaciones-ind>
-    }
+  @if (admin()) {
+    @for (publi of publicaciones(); track publi._id) {
+      <div class="admin-publi-card" [appMarcarInactivo]="publi.activo === false">
+        <div class="admin-publi-body">
+          <app-publicaciones-ind
+            [publi]="publi"
+            (like)="darLike($event)">
+          </app-publicaciones-ind>
+        </div>
+
+        <div class="admin-actions">
+          <span
+            class="estado-badge"
+            [appResaltarEstado]="publi.activo === false ? 'baja' : 'activa'">
+            {{ publi.activo === false ? 'Dada de baja' : 'Activa' }}
+          </span>
+
+          @if (publi._id; as publiId) {
+            @if (publi.activo !== false) {
+              <button
+                type="button"
+                class="btn-baja"
+                title="Dar de baja"
+                (click)="baja_publi_admin(publiId)">
+                <i class="bi bi-ban"></i>
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="btn-alta"
+                title="Dar de alta"
+                (click)="alta_publi_admin(publiId)">
+                <i class="bi bi-arrow-up-circle"></i>
+              </button>
+            }
+          }
+        </div>
+      </div>
+      }
+  }@else {
+    @for (publi of publicaciones(); track publi._id) {
+        <app-publicaciones-ind [publi]="publi" (like)="darLike($event)" (delete)="eliminarPublicacion($event)"></app-publicaciones-ind>
+      }
+  }
+    
 
 </main>

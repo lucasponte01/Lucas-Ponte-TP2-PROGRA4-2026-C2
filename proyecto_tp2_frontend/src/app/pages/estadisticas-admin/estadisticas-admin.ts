@@ -3,11 +3,12 @@ import { EstadisticasService } from '../../services/estadisticas/EstadisticasSer
 import { forkJoin } from 'rxjs';
 import { Chart, registerables } from 'chart.js';
 import { AuthService } from '../../services/authServices';
+import { RouterLink } from '@angular/router';
 Chart.register(...registerables);
 
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-estadisticas-admin',
   styleUrl: './estadisticas-admin.css',
   templateUrl: './estadisticas-admin.html',

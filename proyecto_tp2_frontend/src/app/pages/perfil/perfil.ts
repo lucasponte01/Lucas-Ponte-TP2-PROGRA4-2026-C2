@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Publicacion } from '../../interfaces/publicaciones';
 import { Publicaciones } from '../../services/publi/publicaciones';
 import { AuthService } from '../../services/authServices';
@@ -7,9 +7,12 @@ import { PublicacionesInd } from '../../components/ui/publicaciones-ind/publicac
 import { ModalInactividad } from '../../components/ui/modal-inactividad/modal-inactividad';
 import { HttpClient } from '@angular/common/http';
 import { Perfilservises } from '../../services/perfil/perfil';
+import { MarcarInactivoDirective } from '../../components/ui/directives/marcainactivo';
+import { ResaltarEstadoDirective } from '../../components/ui/directives/resaltarestado';
+import { Feed } from '../feed/feed';
 
 @Component({
-  imports: [RouterLink, PublicacionesInd, ModalInactividad],
+  imports: [RouterLink, PublicacionesInd, ModalInactividad , MarcarInactivoDirective , ResaltarEstadoDirective],
   selector: 'app-perfil',
   styleUrl: './perfil.css',
   templateUrl: './perfil.html',
@@ -35,6 +38,7 @@ export class Perfil {
   perfilObjetivoId = signal<string | null>(null);
   esPerfilPropio = signal<boolean>(true);
 
+  admin = computed(() => localStorage.getItem('perfil') === 'administrador');
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -136,7 +140,42 @@ export class Perfil {
     });
   }
 
+  baja_publi_admin(id: string) {
+    if (!this.admin()) return;
+    const userId = this.authService.obtener_usuario() || '';
+
+    this.publiService.eliminarPublicacion(id, userId, true).subscribe({
+      next: () => {
+        const targetId = this.perfilObjetivoId() || this.userId;
+        if (targetId) {
+          this.cargarPublicaciones(targetId);
+        }
+      },
+      error: (error) => {
+        this.error.set('Error al dar de baja la publicación: ' + (error.error?.message || error.message));
+      },
+    });
+  }
+
+  alta_publi_admin(id: string) {
+    if (!this.admin()) return;
+
+    this.publiService.rehabilitarPublicacion(id, true).subscribe({
+      next: () => {
+        const targetId = this.perfilObjetivoId() || this.userId;
+        if (targetId) {
+          this.cargarPublicaciones(targetId);
+        }
+      },
+      error: (error) => {
+        this.error.set('Error al dar de alta la publicación: ' + (error.error?.message || error.message));
+      },
+    });
+  }
+
   cerrarsesion(){
     this.authService.logout()
   }
+
+
 }
