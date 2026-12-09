@@ -38,6 +38,10 @@ export const routes: Routes = [
         //canActivate: [authGuard]
     }, 
     {
+        path: 'perfil/:id',
+        loadComponent: () => import('./pages/perfil/perfil').then(m => m.Perfil),
+    },
+    {
         path:'usuarios_admin',
         loadComponent: () => import('./pages/usuarios-admin/usuarios-admin').then(m => m.UsuariosAdmin),
         canActivate:[adminGuard]

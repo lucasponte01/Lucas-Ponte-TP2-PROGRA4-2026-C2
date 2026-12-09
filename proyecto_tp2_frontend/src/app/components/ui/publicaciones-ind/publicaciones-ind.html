@@ -2,14 +2,14 @@
 
   <div class="publi-body">
     <h3 class="publi-titulo">{{ publi.titulo }}</h3>
-    <p class="publi-mensaje">{{ publi.usuario?.nombreUsuario | arrobaNombre }}</p>
+    <p class="publi-mensaje" [routerLink]="['/perfil', publi.usuario]">{{ publi.usuario?.nombreUsuario | arrobaNombre }}</p>
     <p class="publi-mensaje">{{ publi.mensaje | textoLargo}}</p>
     <p class="publi-mensaje">{{ publi.createdAt | tiempoRelativo }}</p>
   </div>
 
   @if (publi.imagen) {
     <div class="publi-imagen-wrapper">
-      <img [src]="publi.imagen" alt="Imagen de publicación" class="publi-imagen">
+      <img [src]="publi.imagen" alt="Imagen de publicación" class="publi-imagen" [routerLink]="['/perfil', publi.usuario]">
     </div>
   }
 

@@ -93,7 +93,7 @@ seleccionar_lapso(event: Event) {
     this.destruirGraficos();
 
 
-    // 1. Gráfico de BARRAS: Publicaciones por usuario
+    
     if (this.canvasPublisUsuario) {
       this.chart1 = new Chart(this.canvasPublisUsuario.nativeElement, {
         type: 'bar',

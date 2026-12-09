@@ -10,6 +10,7 @@ import { EstadisticasModule } from './estadisticas/estadisticas.module.js';
 import { HealthController } from './health/health.controller.js';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { VisitasPerfilModule } from './visitas-perfil/visitas-perfil.module.js';
 
 
 @Module({
@@ -28,6 +29,7 @@ imports: [
     PublicacionesModule,
     ComentariosModule,
     EstadisticasModule,
+    VisitasPerfilModule,
   ],
   controllers: [AppController, HealthController],
   providers: [

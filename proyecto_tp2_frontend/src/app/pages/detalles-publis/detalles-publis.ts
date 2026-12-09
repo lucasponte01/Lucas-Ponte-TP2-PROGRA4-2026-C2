@@ -66,7 +66,7 @@ export class DetallesPublis {
         
         this.comentarios.set(nuevosComentarios);
         
-        // Verificamos si hay más comentarios para cargar
+        
         if (nuevosComentarios.length < this.limit) {
           this.hasMoreComentarios.set(false);
         }

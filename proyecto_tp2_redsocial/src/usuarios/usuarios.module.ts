@@ -10,6 +10,6 @@ import { AuthModule } from '../auth/auth.module.js';
   imports: [MongooseModule.forFeature([{ name: Usuario.name, schema: UserSchema }]) ,forwardRef(() => AuthModule)],
   controllers: [UsuariosController],
   providers: [UsuariosService],
-  exports: [MongooseModule]
+  exports: [MongooseModule ,UsuariosService]
 })
 export class UsuariosModule {}

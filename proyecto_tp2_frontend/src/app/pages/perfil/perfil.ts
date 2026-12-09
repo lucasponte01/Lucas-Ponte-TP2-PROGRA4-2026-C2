@@ -2,9 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { Publicacion } from '../../interfaces/publicaciones';
 import { Publicaciones } from '../../services/publi/publicaciones';
 import { AuthService } from '../../services/authServices';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PublicacionesInd } from '../../components/ui/publicaciones-ind/publicaciones-ind';
 import { ModalInactividad } from '../../components/ui/modal-inactividad/modal-inactividad';
+import { HttpClient } from '@angular/common/http';
+import { Perfilservises } from '../../services/perfil/perfil';
 
 @Component({
   imports: [RouterLink, PublicacionesInd, ModalInactividad],
@@ -15,9 +17,11 @@ import { ModalInactividad } from '../../components/ui/modal-inactividad/modal-in
 export class Perfil {
   error = signal('');
   publicaciones = signal<Publicacion[]>([]);
+  private route = inject(ActivatedRoute);
   
   private publiService = inject(Publicaciones);
   private authService = inject(AuthService);
+  private perfilService = inject(Perfilservises);
 
   userId = this.authService.obtener_usuario();
 
@@ -27,28 +31,77 @@ export class Perfil {
   descripcion = signal(localStorage.getItem('descripcionBreve') || '');
   fecha_nacimiento = signal(localStorage.getItem('fechaNacimiento') || '');
 
+  //mi perfil o otro 
+  perfilObjetivoId = signal<string | null>(null);
+  esPerfilPropio = signal<boolean>(true);
+
 
   ngOnInit(): void {
-    
-    this.cargarMisPublicaciones();
+    this.route.paramMap.subscribe((params) => {
+      const idDesdeRuta = params.get('id');
+      const Id = idDesdeRuta || this.userId;
+
+      if (!Id) {
+        this.error.set('No se encontró el identificador del usuario.');
+        return;
+      }
+
+      const esPropio = !idDesdeRuta || idDesdeRuta === this.userId;
+      this.perfilObjetivoId.set(Id);
+      this.esPerfilPropio.set(esPropio);
+
+      this.cargarDatosUsuario(Id, esPropio);
+      this.cargarPublicaciones(Id);
+
+      if (!esPropio && this.userId) {
+        this.perfilService.registrarVisita(Id, this.userId).subscribe({
+          next: (res) => {
+            console.log('Visita registrada:', res);
+          },
+          error: (err) => {
+            this.error.set('Error al registrar la visita: ' + (err.error?.message || err.message));
+          }
+        });
+      }
+    });
   }
 
-  cargarMisPublicaciones() {
-    if (!this.userId) {
-      this.error.set('No se encontró el identificador del usuario.');
+  cargarDatosUsuario(Id: string, esPropio: boolean) {
+    if (esPropio) {
+      this.nombreUsuario.set(localStorage.getItem('nombreUsuario') || 'Usuario Bloop');
+      this.emailUsuario.set(localStorage.getItem('correo') || '');
+      this.imagenPerfil.set(localStorage.getItem('imagenPerfil') || '');
+      this.descripcion.set(localStorage.getItem('descripcionBreve') || '');
+      this.fecha_nacimiento.set(localStorage.getItem('fechaNacimiento') || '');
       return;
     }
 
-    
-    this.publiService.obtenerPublicacionesConFiltros(3, 0, 'fecha', this.userId).subscribe({
+    this.perfilService.obtenerUsuarioPorId(Id).subscribe({
+      next: (usuario) => {
+        this.nombreUsuario.set(usuario.nombreUsuario || 'Usuario');
+        this.emailUsuario.set(usuario.correo || '');
+        this.imagenPerfil.set(usuario.imagenPerfil || '');
+        this.descripcion.set(usuario.descripcionBreve || '');
+        this.fecha_nacimiento.set(usuario.fechaNacimiento || '');
+      },
+      error: (err) => {
+        this.error.set('Error al cargar el perfil: ' + (err.error?.message || err.message));
+      }
+    });
+  }
+
+  cargarPublicaciones(Id: string) {
+  const esAdmin = localStorage.getItem('perfil') === 'administrador';
+
+  this.publiService.obtenerPublicacionesConFiltros(3, 0, 'fecha', Id, esAdmin).subscribe({
       next: (data: any) => {
         this.publicaciones.set(data);
       },
       error: (err) => {
-        this.error.set('Error al cargar tus publicaciones: ' + (err.error?.message || err.message));
+        this.error.set('Error al cargar publicaciones: ' + (err.error?.message || err.message));
       }
     });
-  }
+}
 
    darLike(id: string) {
   const userId = this.authService.obtener_usuario();
@@ -60,9 +113,8 @@ export class Perfil {
 
   this.publiService.Like_dislike(id, userId).subscribe({
     next: () => {
-      
-      
-      this.cargarMisPublicaciones();
+      const Id = this.perfilObjetivoId() || userId;
+      this.cargarPublicaciones(Id);
     }, 
     error: (error) => {
       this.error.set("Error al procesar el me gusta: " + (error.error?.message || error.message));
@@ -72,8 +124,8 @@ export class Perfil {
   
   eliminarPublicacion(id: string) {
     if (!this.userId) return;
-
-    this.publiService.eliminarPublicacion(id, this.userId, false).subscribe({
+    const esAdmin = localStorage.getItem('perfil') === 'administrador';
+    this.publiService.eliminarPublicacion(id, this.userId, esAdmin).subscribe({
       next: () => {
        
         this.publicaciones.update(pubs => pubs.filter(p => p._id !== id));

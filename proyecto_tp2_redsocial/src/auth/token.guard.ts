@@ -1,33 +1,29 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import jwt from 'jsonwebtoken';
-import { Observable } from 'rxjs';
-
-const clave = process.env.JWT_SECRET || 'clave_secreta_por_defecto';
 
 @Injectable()
 export class TokenGuard implements CanActivate {
-  canActivate(
-    context: ExecutionContext,
-  ): boolean | Promise<boolean> | Observable<boolean> {
-    
+  canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest();
-    const authheader = req.headers.authorization;
-    
-    const token = authheader?.replace(/bearer/i, '').trim();
+    const authHeader: string | undefined = req.headers.authorization;
+
+    if (!authHeader || !authHeader.toLowerCase().startsWith('bearer ')) {
+      throw new UnauthorizedException('Token no proporcionado');
+    }
+
+    const token = authHeader.slice(7).trim();
+    const clave = process.env.JWT_SECRET || 'clave_secreta_por_defecto';
 
     try {
       const valido: any = jwt.verify(token, clave);
 
-        req.user = {
-          nombreUsuario: valido.user,
-          perfil: valido.perfil,
-        };
+      req.user = {
+        nombreUsuario: valido.user,
+        perfil: valido.perfil,
+      };
 
-        req.body = req.body || {};
-        req.body.user = valido.user;
-
-        return true;
-    } catch (err) {
+      return true;
+    } catch {
       throw new UnauthorizedException('Token inválido o expirado');
     }
   }

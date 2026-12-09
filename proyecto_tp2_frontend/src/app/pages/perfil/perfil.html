@@ -29,17 +29,23 @@
       <h2 class="perfil-nombre">{{ nombreUsuario() }}</h2>
       <p class="perfil-email">{{ emailUsuario() }}</p>
       
-      <!-- Biografía / Descripción breve -->
+     
       @if (descripcion()) {
         <p class="perfil-bio">"{{ descripcion() }}"</p>
       }
       
-      <!-- Fecha de Nacimiento -->
+      
       @if (fecha_nacimiento()) {
         <p class="perfil-fnac"> Nacimiento: {{ fecha_nacimiento() }}</p>
       }
 
-      <p class="perfil-sub">Tus últimas 3 publicaciones en Bloop</p>
+      <p class="perfil-sub">
+        @if (esPerfilPropio()) {
+          Tus últimas 3 publicaciones en Bloop
+        } @else {
+          Últimas 3 publicaciones de {{ nombreUsuario() }}
+        }
+      </p>
     </div>
   </div>
 

@@ -1,4 +1,5 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
+import { Types } from "mongoose";
 
 @Schema()
 export class Usuario {
@@ -34,3 +35,4 @@ export class Usuario {
 }
 
 export const UserSchema = SchemaFactory.createForClass(Usuario);
+

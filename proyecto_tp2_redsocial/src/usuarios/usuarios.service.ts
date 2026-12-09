@@ -28,9 +28,7 @@ export class UsuariosService {
           activo: activoFinal,
         },
         { new: true },
-      )
-      .select('-contrasena')
-      .exec();
+      ).select('-contrasena').exec();
 
     if (!usuario) {
       throw new NotFoundException('No se pudo encontrar el usuario recién creado');
@@ -50,10 +48,7 @@ export class UsuariosService {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('ID de usuario no válido');
     }
-    const usuario = await this.usuarioModel
-      .findById(id)
-      .select('-contrasena')
-      .exec();
+    const usuario = await this.usuarioModel.findById(id).select('-contrasena').exec();
     if (!usuario) {
       throw new NotFoundException('Usuario no encontrado');
     }
@@ -64,10 +59,7 @@ export class UsuariosService {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('ID de usuario no válido');
     }
-    const actualizado = await this.usuarioModel
-      .findByIdAndUpdate(id, updateUsuarioDto, { new: true })
-      .select('-contrasena')
-      .exec();
+    const actualizado = await this.usuarioModel.findByIdAndUpdate(id, updateUsuarioDto, { new: true }).select('-contrasena').exec();
     if (!actualizado) {
       throw new NotFoundException('Usuario no encontrado');
     }
@@ -78,10 +70,7 @@ export class UsuariosService {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('ID de usuario no válido');
     }
-    const usuario = await this.usuarioModel
-      .findByIdAndUpdate(id, { activo: false }, { new: true })
-      .select('-contrasena')
-      .exec();
+    const usuario = await this.usuarioModel.findByIdAndUpdate(id, { activo: false }, { new: true }).select('-contrasena').exec();
 
     if (!usuario) {
       throw new NotFoundException('Usuario no encontrado');
@@ -96,10 +85,7 @@ export class UsuariosService {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('ID de usuario no válido');
     }
-    const usuario = await this.usuarioModel
-      .findByIdAndUpdate(id, { activo: true }, { new: true })
-      .select('-contrasena')
-      .exec();
+    const usuario = await this.usuarioModel.findByIdAndUpdate(id, { activo: true }, { new: true }).select('-contrasena').exec();
 
     if (!usuario) {
       throw new NotFoundException('Usuario no encontrado');
