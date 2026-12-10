@@ -36,8 +36,8 @@ export class EstadisticasController {
     return this.estadisticasService.obtenerComentariosPorPublicacion(desde, hasta);
   }
 
-  @Get('login-por-usuariio')
-  login_usuario(
+  @Get('logins-por-usuario')
+  loginsPorUsuario(
     @Query('desde') desde?: string,
     @Query('hasta') hasta?: string,
   ) {
