@@ -8,12 +8,14 @@ import jwt from 'jsonwebtoken';
 import { LoginDto } from './dto/login.dto.js';
 import { v2 as cloudinary } from 'cloudinary';
 import { CloudinaryService } from './cloudinary-service.js';
+import { Ingreso } from '../ingresos/entities/ingreso.entity.js';
 
 @Injectable()
 export class AuthService {
     
     constructor(
         @InjectModel(Usuario.name) private readonly usermodel: Model<Usuario>,
+        @InjectModel(Ingreso.name) private readonly ingresoModel: Model<Ingreso>,
         private readonly cloudinaryService: CloudinaryService,
     ) {}
 
@@ -67,6 +69,12 @@ export class AuthService {
 
         if (user.activo === false) {
             throw new UnauthorizedException('Tu cuenta está deshabilitada. Contactá a un administrador.');
+        }
+
+        try {
+            await this.ingresoModel.create({ usuarioId: user._id });
+        }catch{
+            console.log("ingreso guardado")
         }
         const token = this.generartoken(user.nombreUsuario , user.perfil);
         return {

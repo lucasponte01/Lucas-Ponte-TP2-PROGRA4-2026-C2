@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { environment } from "../../enviroments/environments";
 import { inject, Injectable } from "@angular/core";
 import { Observable } from "rxjs";
-import { StatComentarioPeriodo, StatComentarioPublicacion, StatPublicacionUsuario } from "../../interfaces/estadisticas";
+import { StatComentarioPeriodo, StatComentarioPublicacion, StatFechaCantidad, StatPublicacionUsuario, StatUsuarioCantidad } from "../../interfaces/estadisticas";
 
 @Injectable({ providedIn: 'root' })
 export class EstadisticasService {
@@ -30,6 +30,24 @@ export class EstadisticasService {
 
   getComentariosPorPublicacion(desde?: string, hasta?: string): Observable<StatComentarioPublicacion[]> {
     return this.http.get<StatComentarioPublicacion[]>(`${this.baseUrl}/comentarios-por-publicacion`, {
+      params: this.Params(desde, hasta),
+    });
+  }
+
+  getLoginsPorUsuario(desde?: string, hasta?: string): Observable<StatUsuarioCantidad[]> {
+    return this.http.get<StatUsuarioCantidad[]>(`${this.baseUrl}/logins-por-usuario`, {
+      params: this.Params(desde, hasta),
+    });
+  }
+
+  getVisitasPerfil(desde?: string, hasta?: string): Observable<StatUsuarioCantidad[]> {
+    return this.http.get<StatUsuarioCantidad[]>(`${this.baseUrl}/visitas-perfil`, {
+      params: this.Params(desde, hasta),
+    });
+  }
+
+  getLikesPorDia(desde?: string, hasta?: string): Observable<StatFechaCantidad[]> {
+    return this.http.get<StatFechaCantidad[]>(`${this.baseUrl}/likes-por-dia`, {
       params: this.Params(desde, hasta),
     });
   }

@@ -8,7 +8,9 @@ import { CloudinaryService } from '../auth/cloudinary-service.js';
 
 @Injectable()
 export class PublicacionesService {
-  constructor(@InjectModel(Publicacione.name) private publiModel: Model<Publicacione>,private readonly cloudinaryService: CloudinaryService,) {}
+  constructor(@InjectModel(Publicacione.name) private publiModel: Model<Publicacione>,
+  private readonly cloudinaryService: CloudinaryService,
+) {}
 
   async create(createPublicacioneDto: CreatePublicacioneDto , file?: Express.Multer.File , userId?: string) {
     const { titulo, mensaje } = createPublicacioneDto;
@@ -51,13 +53,7 @@ export class PublicacionesService {
       sortCriteria = { createdAt: 1 };
     }
 
-    return this.publiModel
-      .find(filtro)
-      .populate('usuario', 'nombreUsuario')
-      .sort(sortCriteria)
-      .skip(offsetNum)
-      .limit(limitNum)
-      .exec();
+    return this.publiModel.find(filtro).populate('usuario', 'nombreUsuario').sort(sortCriteria).skip(offsetNum).limit(limitNum).exec();
   }
 
 
@@ -79,13 +75,10 @@ export class PublicacionesService {
     const index = publicacion.likes.findIndex((id) => id.toString() === userId.toString());
 
     if (index !== -1) {
-     
       publicacion.likes.splice(index, 1);
     } else {
-      
       publicacion.likes.push(new Types.ObjectId(userId));
     }
-
     
     publicacion.likesCount = publicacion.likes.length;
     return publicacion.save();

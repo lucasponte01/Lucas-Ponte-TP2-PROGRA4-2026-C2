@@ -4,6 +4,7 @@ import { forkJoin } from 'rxjs';
 import { Chart, registerables } from 'chart.js';
 import { AuthService } from '../../services/authServices';
 import { RouterLink } from '@angular/router';
+import { StatUsuarioCantidad, StatFechaCantidad } from '../../interfaces/estadisticas';
 Chart.register(...registerables);
 
 
@@ -22,11 +23,18 @@ export class EstadisticasAdmin {
   @ViewChild('chartPublisUsuario') canvasPublisUsuario!: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartComentariosPeriodo') canvasComentariosPeriodo!: ElementRef<HTMLCanvasElement>;
   @ViewChild('chartComentariosPubli') canvasComentariosPubli!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('chartLoginsUsuario') canvasLoginsUsuario!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('chartVisitasPerfil') canvasVisitasPerfil!: ElementRef<HTMLCanvasElement>;
+  @ViewChild('chartLikesDia') canvasLikesDia!: ElementRef<HTMLCanvasElement>;
 
   error = signal<string>('');
-  private chart1?: Chart;
+
+ private chart1?: Chart;
   private chart2?: Chart;
   private chart3?: Chart;
+  private chart4?: Chart;
+  private chart5?: Chart;
+  private chart6?: Chart;
 
   ngOnInit(): void {
     this.cargarEstadisticas();
@@ -68,9 +76,12 @@ seleccionar_lapso(event: Event) {
       publisUsuario: this.statsService.getPublicacionesPorUsuario(desde, hasta),
       comentariosPeriodo: this.statsService.getComentariosPorPeriodo(desde, hasta),
       comentariosPubli: this.statsService.getComentariosPorPublicacion(desde, hasta),
+      loginsUsuario: this.statsService.getLoginsPorUsuario(desde, hasta),
+      visitasPerfil: this.statsService.getVisitasPerfil(desde, hasta),
+      likesDia: this.statsService.getLikesPorDia(desde, hasta),
     }).subscribe({
-      next: ({ publisUsuario, comentariosPeriodo, comentariosPubli }) => {
-        this.renderizarGraficos(publisUsuario, comentariosPeriodo, comentariosPubli);
+      next: ({ publisUsuario, comentariosPeriodo, comentariosPubli,loginsUsuario,visitasPerfil,likesDia, }) => {
+        this.renderizarGraficos(publisUsuario, comentariosPeriodo, comentariosPubli,loginsUsuario,visitasPerfil,likesDia);
       },
       error: (err) => {
         this.error.set(
@@ -84,17 +95,21 @@ seleccionar_lapso(event: Event) {
     this.chart1?.destroy();
     this.chart2?.destroy();
     this.chart3?.destroy();
+    this.chart4?.destroy();
+    this.chart5?.destroy();
+    this.chart6?.destroy();
   }
 
   private renderizarGraficos(
     publisUsuario: { nombreUsuario: string; cantidad: number }[],
     comentariosPeriodo: { fecha: string; cantidad: number }[],
-    comentariosPubli: { titulo: string; cantidad: number }[]
+    comentariosPubli: { titulo: string; cantidad: number }[],
+    loginsUsuario: StatUsuarioCantidad[],
+    visitasPerfil: StatUsuarioCantidad[],
+    likesDia: StatFechaCantidad[]
   ) {
     this.destruirGraficos();
 
-
-    
     if (this.canvasPublisUsuario) {
       this.chart1 = new Chart(this.canvasPublisUsuario.nativeElement, {
         type: 'bar',
@@ -173,8 +188,93 @@ seleccionar_lapso(event: Event) {
         },
       });
     }
-  }
 
+  if (this.canvasLoginsUsuario) {
+      this.chart4 = new Chart(this.canvasLoginsUsuario.nativeElement, {
+        type: 'bar',
+        data: {
+          labels: loginsUsuario.map((item) => `@${item.nombreUsuario}`),
+          datasets: [
+            {
+              label: 'Ingresos (log in)',
+              data: loginsUsuario.map((item) => item.cantidad),
+              backgroundColor: '#F28705',
+              borderColor: '#F2A649',
+              borderWidth: 1,
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#ffffff' } } },
+          scales: {
+            x: { ticks: { color: '#f3d5a3' } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#f3d5a3' } },
+          },
+        },
+      });
+    }
+
+    // 5. Gráfico de BARRAS: Visitas a perfil (de otros usuarios)
+    if (this.canvasVisitasPerfil) {
+      this.chart5 = new Chart(this.canvasVisitasPerfil.nativeElement, {
+        type: 'bar',
+        data: {
+          labels: visitasPerfil.map((item) => `@${item.nombreUsuario}`),
+          datasets: [
+            {
+              label: 'Visitas de otros usuarios',
+              data: visitasPerfil.map((item) => item.cantidad),
+              backgroundColor: '#F2A649',
+              borderColor: '#F28705',
+              borderWidth: 1,
+              borderRadius: 6,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#ffffff' } } },
+          scales: {
+            x: { ticks: { color: '#f3d5a3' } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#f3d5a3' } },
+          },
+        },
+      });
+    }
+
+    // 6. Gráfico de LÍNEAS: Cantidad de me gusta otorgados por día
+    if (this.canvasLikesDia) {
+      this.chart6 = new Chart(this.canvasLikesDia.nativeElement, {
+        type: 'line',
+        data: {
+          labels: likesDia.map((item) => item.fecha),
+          datasets: [
+            {
+              label: 'Me gusta por día',
+              data: likesDia.map((item) => item.cantidad),
+              borderColor: '#ff5c5c',
+              backgroundColor: 'rgba(255, 92, 92, 0.2)',
+              tension: 0.3,
+              fill: true,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#ffffff' } } },
+          scales: {
+            x: { ticks: { color: '#f3d5a3' } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#f3d5a3' } },
+          },
+        },
+      });
+    }
+  }
   cerrarSesion(){
     this.auth.logout()
   }

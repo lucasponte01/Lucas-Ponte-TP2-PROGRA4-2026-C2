@@ -9,7 +9,10 @@ import { CloudinaryService } from './cloudinary-service.js';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService, private readonly cloudinaryService: CloudinaryService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly cloudinaryService: CloudinaryService,
+    ) {}
 
   @Post('registro')
   @HttpCode(HttpStatus.CREATED)

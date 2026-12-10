@@ -35,4 +35,28 @@ export class EstadisticasController {
   ) {
     return this.estadisticasService.obtenerComentariosPorPublicacion(desde, hasta);
   }
+
+  @Get('login-por-usuariio')
+  login_usuario(
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+  ) {
+    return this.estadisticasService.obtenerLoginsPorUsuario(desde, hasta);
+  }
+
+  @Get('visitas-perfil')
+  visitasPerfil(
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+  ) {
+    return this.estadisticasService.obtenerVisitasPerfil(desde, hasta);
+  }
+
+  @Get('likes-por-dia')
+  likesPorDia(
+    @Query('desde') desde?: string,
+    @Query('hasta') hasta?: string,
+  ) {
+    return this.estadisticasService.obtenerLikesPorDia(desde, hasta);
+  }
 }

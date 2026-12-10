@@ -1,8 +1,8 @@
 <header class="bloop-navbar">
   <div class="bloop-logo">
     <a routerLink="/feed">
-        <img src="assets/logo_bloop-removebg-preview.png" alt="Logo Bloop" class="logo-img">
-      </a>
+      <img src="assets/logo_bloop-removebg-preview.png" alt="Logo Bloop" class="logo-img">
+    </a>
   </div>
 
   <h1 class="stats-title">Dashboard de Estadísticas</h1>
@@ -51,7 +51,28 @@
       </div>
     </article>
 
-    <article class="chart-card chart-card-wide">
+    <article class="chart-card">
+      <h2>Ingresos por usuario</h2>
+      <div class="chart-canvas-wrapper">
+        <canvas #chartLoginsUsuario></canvas>
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <h2>Visitas a perfil (otros usuarios)</h2>
+      <div class="chart-canvas-wrapper">
+        <canvas #chartVisitasPerfil></canvas>
+      </div>
+    </article>
+
+    <article class="chart-card">
+      <h2>Me gusta otorgados por día</h2>
+      <div class="chart-canvas-wrapper">
+        <canvas #chartLikesDia></canvas>
+      </div>
+    </article>
+
+    <article class="chart-card">
       <h2>Comentarios por publicación</h2>
       <div class="chart-canvas-wrapper">
         <canvas #chartComentariosPubli></canvas>

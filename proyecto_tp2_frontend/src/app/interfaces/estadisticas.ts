@@ -14,3 +14,14 @@ export interface StatComentarioPublicacion {
   titulo: string;
   cantidad: number;
 }
+
+export interface StatUsuarioCantidad {
+  usuarioId?: string;
+  nombreUsuario: string;
+  cantidad: number;
+}
+
+export interface StatFechaCantidad {
+  fecha: string;
+  cantidad: number;
+}
