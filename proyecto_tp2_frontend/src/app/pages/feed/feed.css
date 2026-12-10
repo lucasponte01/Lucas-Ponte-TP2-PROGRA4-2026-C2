@@ -461,3 +461,20 @@
   background-color: var(--accent-amber-hover);
   color: #ffffff;
 }
+
+.scroll-sentinel {
+  width: 100%;
+  max-width: 580px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.25rem;
+}
+
+.scroll-status {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-align: center;
+}

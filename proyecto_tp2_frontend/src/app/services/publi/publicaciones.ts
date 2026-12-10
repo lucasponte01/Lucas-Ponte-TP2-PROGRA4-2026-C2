@@ -51,12 +51,8 @@ export class Publicaciones {
   }
 
   obtenerPublicacionesConFiltros(limit: number, offset: number, sort: string, userId?: string , incluirInactivos: boolean = false): Observable<Publicacion[]> {
-    let params = new HttpParams()
-      .set('limit', limit.toString())
-      .set('offset', offset.toString())
-      .set('sort', sort);
+    let params = new HttpParams().set('limit', limit.toString()).set('offset', offset.toString()).set('sort', sort);
 
-  
   if (userId) {
     params = params.set('userId', userId);
   }

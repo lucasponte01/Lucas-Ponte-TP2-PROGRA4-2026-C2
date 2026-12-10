@@ -7,7 +7,12 @@
   </div>
 
   <nav class="bloop-nav-links">
-    <a routerLink="/crear-publicacion" class="nav-link">Crear Publi</a>
+    @if (admin()) {
+      <a routerLink="/usuarios_admin" class="nav-link">Usuarios</a>
+    }@else{
+      <a routerLink="/crear-publicacion" class="nav-link">Crear Publi</a>
+    }
+    
     <button (click)="cerrarsesion()" class="btn-cerrar-sesion"><i class="bi bi-box-arrow-right"></i></button>
   </nav>
 </header>

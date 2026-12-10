@@ -13,7 +13,9 @@
       <nav class="bloop-nav-links">
         <a routerLink="/crear-publicacion" class="nav-link">Crear Publi</a>
         <a routerLink="/perfil" class="nav-link">Mi Perfil</a>
-        <button (click)="cerrarsesion()" class="btn-cerrar-sesion"><i class="bi bi-box-arrow-right"></i></button>
+        <button (click)="cerrarsesion()" class="btn-cerrar-sesion">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
       </nav>
     </header>
 
@@ -33,20 +35,26 @@
         </div>
       </div>
 
-      @for (publi of publicaciones(); track publi._id) {
-        <app-publicaciones-ind [publi]="publi" (like)="darLike($event)" (delete)="eliminarPublicacion($event)"></app-publicaciones-ind>
+      @if (error()) {
+        <div class="error-banner">{{ error() }}</div>
       }
 
-      <div class="pagination-container">
-        <button (click)="paginaAnterior()" [disabled]="currentPage === 0" class="btn-pagination">
-          <i class="bi bi-arrow-left"></i>
-        </button>
+      <div class="feed-list">
+        @for (publi of publicaciones(); track publi._id) {
+          <app-publicaciones-ind
+            [publi]="publi"
+            (like)="darLike($event)"
+            (delete)="eliminarPublicacion($event)">
+          </app-publicaciones-ind>
+        } 
+      </div>
 
-        <span class="pagination-info">Página {{ currentPage + 1 }}</span>
-
-        <button (click)="paginaSiguiente()" [disabled]="!hasMore()" class="btn-pagination">
-          <i class="bi bi-arrow-right"></i>
-        </button>
+      <div #scrollS class="scroll-sentinel">
+        @if (cargandoMas()) {
+          <p class="scroll-status">Cargando más publicaciones...</p>
+        } @else if (!hasMore() && publicaciones().length > 0) {
+          <p class="scroll-status">No hay más publicaciones por mostrar.</p>
+        }
       </div>
     </main>
   }
@@ -62,7 +70,9 @@
       <nav class="bloop-nav-links">
         <a routerLink="/usuarios_admin" class="nav-link">Usuarios</a>
         <a routerLink="/estadisticas_admin" class="nav-link">estadisticas</a>
-        <button (click)="cerrarsesion()" class="btn-cerrar-sesion"><i class="bi bi-box-arrow-right"></i></button>
+        <button (click)="cerrarsesion()" class="btn-cerrar-sesion">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
       </nav>
     </header>
 
@@ -78,56 +88,59 @@
         </div>
       </div>
 
-      @for (publi of publicaciones(); track publi._id) {
-        <div class="admin-publi-card" [appMarcarInactivo]="publi.activo === false">
-          <div class="admin-publi-body">
-            <app-publicaciones-ind
-              [publi]="publi"
-              (like)="darLike($event)">
-            </app-publicaciones-ind>
-          </div>
-
-          <div class="admin-actions">
-            <span
-              class="estado-badge"
-              [appResaltarEstado]="publi.activo === false ? 'baja' : 'activa'">
-              {{ publi.activo === false ? 'Dada de baja' : 'Activa' }}
-            </span>
-
-            @if (publi._id; as publiId) {
-              @if (publi.activo !== false) {
-                <button
-                  type="button"
-                  class="btn-baja"
-                  title="Dar de baja"
-                  (click)="baja_publi_admin(publiId)">
-                  <i class="bi bi-ban"></i>                 
-                </button>
-              } @else {
-                <button
-                  type="button"
-                  class="btn-alta"
-                  title="Dar de alta"
-                  (click)="alta_publi_admin(publiId)">
-                  <i class="bi bi-arrow-up-circle"></i>                
-                </button>
-              }
-            }
-          </div>
-        </div>
+      @if (error()) {
+        <div class="error-banner">{{ error() }}</div>
       }
-      <div class="pagination-container">
-        <button (click)="paginaAnterior()" [disabled]="currentPage === 0" class="btn-pagination">
-          <i class="bi bi-arrow-left"></i>
-        </button>
 
-        <span class="pagination-info">Página {{ currentPage + 1 }}</span>
+      <div class="feed-list">
+        @for (publi of publicaciones(); track publi._id) {
+          <div class="admin-publi-card" [appMarcarInactivo]="publi.activo === false">
+            <div class="admin-publi-body">
+              <app-publicaciones-ind
+                [publi]="publi"
+                (like)="darLike($event)">
+              </app-publicaciones-ind>
+            </div>
 
-        <button (click)="paginaSiguiente()" [disabled]="!hasMore()" class="btn-pagination">
-          <i class="bi bi-arrow-right"></i>
-        </button>
+            <div class="admin-actions">
+              <span
+                class="estado-badge"
+                [appResaltarEstado]="publi.activo === false ? 'baja' : 'activa'">
+                {{ publi.activo === false ? 'Dada de baja' : 'Activa' }}
+              </span>
+
+              @if (publi._id; as publiId) {
+                @if (publi.activo !== false) {
+                  <button
+                    type="button"
+                    class="btn-baja"
+                    title="Dar de baja"
+                    (click)="baja_publi_admin(publiId)">
+                    <i class="bi bi-ban"></i>
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-alta"
+                    title="Dar de alta"
+                    (click)="alta_publi_admin(publiId)">
+                    <i class="bi bi-arrow-up-circle"></i>
+                  </button>
+                }
+              }
+            </div>
+          </div>
+        } 
+        
+      </div>
+
+      <div #scrollS class="scroll-sentinel">
+        @if (cargandoMas()) {
+          <p class="scroll-status">Cargando más publicaciones...</p>
+        } @else if (!hasMore() && publicaciones().length > 0) {
+          <p class="scroll-status">No hay más publicaciones por mostrar.</p>
+        }
       </div>
     </main>
   }
 }
-  
