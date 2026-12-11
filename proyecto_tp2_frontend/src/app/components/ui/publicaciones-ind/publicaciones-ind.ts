@@ -19,6 +19,7 @@ export class PublicacionesInd {
   @Input({ required: true }) publi!: Publicacion;
   @Output() like = new EventEmitter<string>();
   @Output() delete = new EventEmitter<string>();
+  @Output() guardar = new EventEmitter<string>();
 
   get dioLike(): boolean {
     const userId = this.authService.obtener_usuario();
@@ -33,6 +34,19 @@ export class PublicacionesInd {
     });
   }
 
+  get estaGuardada(): boolean {
+    const userId = this.authService.obtener_usuario();
+    const guardados = (this.publi as any)?.guardados;
+    if (!userId || !Array.isArray(guardados)) {
+      return false;
+    }
+
+    return guardados.some((item: any) => {
+      const id = typeof item === 'string' ? item : item?._id ?? item?.toString?.();
+      return id?.toString() === userId.toString();
+    });
+  }
+
   onLikeClick() {
     if (this.publi._id) {
       this.like.emit(this.publi._id);
@@ -41,6 +55,12 @@ export class PublicacionesInd {
   onDeleteClick() {
     if (this.publi._id) {
       this.delete.emit(this.publi._id);
+    }
+  }
+
+  onGuardarClick() {
+    if (this.publi._id) {
+      this.guardar.emit(this.publi._id);
     }
   }
 }

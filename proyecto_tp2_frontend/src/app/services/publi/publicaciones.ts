@@ -64,6 +64,18 @@ export class Publicaciones {
   return this.http.get<Publicacion[]>(`${this.apiUrl}/listar`, { params });
 }
 
+  guardarPublicacion(id: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${id}/guardar`, {});
+  }
+
+  quitarGuardado(id: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${id}/quitar-guardado`, {});
+  }
+
+  obtenerGuardadas(): Observable<Publicacion[]> {
+    return this.http.get<Publicacion[]>(`${this.apiUrl}/guardados`);
+  }
+
   Like_dislike(id: string, userId: string): Observable<any> {
       return this.http.post(`${this.apiUrl}/${id}/like`, { userId });
     }

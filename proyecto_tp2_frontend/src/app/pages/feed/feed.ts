@@ -163,7 +163,45 @@ export class Feed implements OnInit{
     });
   }
 
+  guardar(id: string) {
+  const userId = this.authService.obtener_usuario();
+  if (!userId) {
+    this.error.set('Tenés que iniciar sesión para guardar publicaciones.');
+    return;
+  }
 
+  const publi = this.publicaciones().find((p) => p._id === id);
+  const guardados: any[] = (publi as any)?.guardados || [];
+
+  const yaGuardada = guardados.some((item) => {
+    const idGuardado = typeof item === 'string' ? item : item?._id;
+    return idGuardado === userId;
+  });
+
+  if (yaGuardada) {
+    this.publi_services.quitarGuardado(id).subscribe({
+      next: (res: any) => {
+        this.publicaciones.update((lista) =>
+          lista.map((p) => (p._id === id ? { ...p, ...res.publicacion } : p))
+        );
+      },
+      error: (err) => {
+        this.error.set('Error al quitar de guardados: ' + (err.error?.message || err.message));
+      },
+    });
+  } else {
+    this.publi_services.guardarPublicacion(id).subscribe({
+      next: (res: any) => {
+        this.publicaciones.update((lista) =>
+          lista.map((p) => (p._id === id ? { ...p, ...res.publicacion } : p))
+        );
+      },
+      error: (err) => {
+        this.error.set('Error al guardar publicación: ' + (err.error?.message || err.message));
+      },
+    });
+  }
+}
 
   cerrarsesion(){
     this.authService.logout()

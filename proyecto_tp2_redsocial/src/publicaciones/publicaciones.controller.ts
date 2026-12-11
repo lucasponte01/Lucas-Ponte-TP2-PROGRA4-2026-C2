@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UploadedFile, UseInterceptors, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UploadedFile, UseInterceptors, Query, Req, UseGuards } from '@nestjs/common';
 import { PublicacionesService } from './publicaciones.service.js';
 import { CreatePublicacioneDto } from './dto/create-publicacione.dto.js';
 import { UpdatePublicacioneDto } from './dto/update-publicacione.dto.js';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { TokenGuard } from '../auth/token.guard.js';
 
 @Controller('publicaciones')
 export class PublicacionesController {
@@ -48,5 +49,23 @@ export class PublicacionesController {
     @Body('userId') userId: string,
     @Body('esAdmin') esAdmin: boolean) {
     return this.publicacionesService.remove(id, userId, esAdmin || false );
+  }
+
+  @Get('guardados')
+  @UseGuards(TokenGuard)
+  obtenerGuardadas(@Req() req: any) {
+    return this.publicacionesService.obtenerGuardadas(req.user.nombreUsuario);
+  }
+
+  @Post(':id/guardar')
+  @UseGuards(TokenGuard)
+  guardarPublicacion(@Param('id') id: string, @Req() req: any) {
+    return this.publicacionesService.guardarPublicacion(id, req.user.nombreUsuario);
+  }
+
+  @Post(':id/quitar-guardado')
+  @UseGuards(TokenGuard)
+  quitarGuardado(@Param('id') id: string, @Req() req: any) {
+    return this.publicacionesService.quitarGuardado(id, req.user.nombreUsuario);
   }
 }

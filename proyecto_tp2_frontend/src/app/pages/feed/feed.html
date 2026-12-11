@@ -44,6 +44,7 @@
           <app-publicaciones-ind
             [publi]="publi"
             (like)="darLike($event)"
+            (guardar)="guardar($event)"
             (delete)="eliminarPublicacion($event)">
           </app-publicaciones-ind>
         } 

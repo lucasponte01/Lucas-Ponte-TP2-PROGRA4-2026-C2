@@ -1,20 +1,26 @@
 <div class="publi-card">
-
   <div class="publi-body">
     <h3 class="publi-titulo">{{ publi.titulo }}</h3>
-    <p class="publi-mensaje" [routerLink]="['/perfil', publi.usuario._id]">{{ publi.usuario?.nombreUsuario | arrobaNombre }}</p>
-    <p class="publi-mensaje">{{ publi.mensaje | textoLargo}}</p>
+    <p class="publi-mensaje" [routerLink]="['/perfil', publi.usuario._id]">
+      {{ publi.usuario?.nombreUsuario | arrobaNombre }}
+    </p>
+    <p class="publi-mensaje">{{ publi.mensaje | textoLargo }}</p>
     <p class="publi-mensaje">{{ publi.createdAt | tiempoRelativo }}</p>
   </div>
 
   @if (publi.imagen) {
     <div class="publi-imagen-wrapper">
-      <img [src]="publi.imagen" alt="Imagen de publicación" class="publi-imagen" [routerLink]="['/perfil', publi.usuario._id]">
+      <img
+        [src]="publi.imagen"
+        alt="Imagen de publicación"
+        class="publi-imagen"
+        [routerLink]="['/perfil', publi.usuario._id]"
+      />
     </div>
   }
 
   <div class="publi-footer">
-    
+  <div class="publi-acciones-izq">
     <button (click)="onLikeClick()" class="btn-like">
       @if (dioLike) {
         <i class="bi bi-heart-fill" style="color: #F21905;"></i>
@@ -22,13 +28,27 @@
         <i class="bi bi-heart" style="color: #F21905;"></i>
       }
     </button>
-    <a [routerLink]="['/detalles-publis', publi._id]" class="btn-ver-detalle">
-      Ver detalles y comentarios 
-    </a>
-  
-     <button *appSoloAdmin (click)="onDeleteClick()" class="btn-eliminar">
-      <i class="bi bi-trash"></i> 
-    </button> 
-    
+
+    <button
+      type="button"
+      (click)="onGuardarClick()"
+      class="btn-guardar"
+      [title]="estaGuardada ? 'Quitar de guardados' : 'Guardar publicación'"
+    >
+      @if (estaGuardada) {
+        <i class="bi bi-envelope" style="color: #F28705;"></i>
+      } @else {
+        <i class="bi bi-envelope-open" style="color: #f3d5a3;"></i>
+      }
+    </button>
   </div>
+
+  <a [routerLink]="['/detalles-publis', publi._id]" class="btn-ver-detalle">
+    Ver detalles y comentarios
+  </a>
+
+  <button *appSoloAdmin (click)="onDeleteClick()" class="btn-eliminar">
+    <i class="bi bi-trash"></i>
+  </button>
+</div>
 </div>

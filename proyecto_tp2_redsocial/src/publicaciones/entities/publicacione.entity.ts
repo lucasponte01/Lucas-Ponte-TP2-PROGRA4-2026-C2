@@ -22,6 +22,12 @@ imagen?: string;
 @Prop({ type: [{ type: Types.ObjectId, ref: 'Usuario' }], default: [] })
   likes!: Types.ObjectId[];
 
+@Prop({ default: 0 })
+  guardadosCount!: number;
+
+@Prop({ type: [{ type: Types.ObjectId, ref: 'Usuario' }], default: [] })
+  guardados!: Types.ObjectId[];
+
 @Prop({ default: true })
   activo!: boolean;
 }

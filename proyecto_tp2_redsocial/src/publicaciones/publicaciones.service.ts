@@ -5,10 +5,13 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Publicacione } from './entities/publicacione.entity.js';
 import { Model, Types } from 'mongoose';
 import { CloudinaryService } from '../auth/cloudinary-service.js';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 @Injectable()
 export class PublicacionesService {
-  constructor(@InjectModel(Publicacione.name) private publiModel: Model<Publicacione>,
+  constructor(
+  @InjectModel(Publicacione.name) private publiModel: Model<Publicacione>,
+  @InjectModel(Usuario.name) private usuarioModel: Model<Usuario>,
   private readonly cloudinaryService: CloudinaryService,
 ) {}
 
@@ -56,6 +59,85 @@ export class PublicacionesService {
     return this.publiModel.find(filtro).populate('usuario', 'nombreUsuario').sort(sortCriteria).skip(offsetNum).limit(limitNum).exec();
   }
 
+  private async buscarUsuarioYPublicacion(publiId: string, nombreUsuario: string) {
+    if (!Types.ObjectId.isValid(publiId)) {
+      throw new BadRequestException('ID de publicación no válido');
+    }
+
+    const [usuario, publicacion] = await Promise.all([
+      this.usuarioModel.findOne({ nombreUsuario }).exec(),
+      this.publiModel.findById(publiId).exec(),
+    ]);
+
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+    if (!publicacion) {
+      throw new NotFoundException('Publicación no encontrada');
+    }
+
+    return { usuario, publicacion };
+  }
+
+  async guardarPublicacion(publiId: string, nombreUsuario: string) {
+    const { usuario, publicacion } = await this.buscarUsuarioYPublicacion(publiId, nombreUsuario);
+
+    if (!publicacion.guardados) {
+      publicacion.guardados = [];
+    }
+
+    const yaGuardada = publicacion.guardados.some(
+      (id) => id.toString() === usuario._id.toString(),
+    );
+
+    if (!yaGuardada) {
+      publicacion.guardados.push(usuario._id as Types.ObjectId);
+      publicacion.guardadosCount = publicacion.guardados.length;
+      await publicacion.save();
+    }
+
+    return {
+      guardada: true,
+      guardadosCount: publicacion.guardadosCount,
+      publicacion,
+    };
+  }
+
+  async quitarGuardado(publiId: string, nombreUsuario: string) {
+    const { usuario, publicacion } = await this.buscarUsuarioYPublicacion(publiId, nombreUsuario);
+
+    if (!publicacion.guardados) {
+      publicacion.guardados = [];
+    }
+
+    publicacion.guardados = publicacion.guardados.filter(
+      (id) => id.toString() !== usuario._id.toString(),
+    );
+    publicacion.guardadosCount = publicacion.guardados.length;
+    await publicacion.save();
+
+    return {
+      guardada: false,
+      guardadosCount: publicacion.guardadosCount,
+      publicacion,
+    };
+  }
+
+  async obtenerGuardadas(nombreUsuario: string) {
+    const usuario = await this.usuarioModel.findOne({ nombreUsuario }).exec();
+    if (!usuario) {
+      throw new NotFoundException('Usuario no encontrado');
+    }
+
+    return this.publiModel
+      .find({
+        guardados: usuario._id,
+        activo: { $ne: false },
+      })
+      .populate('usuario', 'nombreUsuario')
+      .sort({ createdAt: -1, _id: -1 })
+      .exec();
+  }
 
   async Like(publiId: string, userId: string) {
     if (!userId) {
