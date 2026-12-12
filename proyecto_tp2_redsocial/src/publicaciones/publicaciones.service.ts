@@ -51,7 +51,9 @@ export class PublicacionesService {
     let sortCriteria: any = { createdAt: -1 };
 
     if (params.sort === 'likes') {
-      sortCriteria = { likesCount: -1 }; 
+      sortCriteria = { likesCount: -1 };
+    } else if (params.sort === 'guardados') {
+      sortCriteria = { guardadosCount: -1 };
     } else if (params.sort === 'fecha_asc') {
       sortCriteria = { createdAt: 1 };
     }
@@ -96,6 +98,8 @@ export class PublicacionesService {
       await publicacion.save();
     }
 
+    await publicacion.populate('usuario', 'nombreUsuario');
+
     return {
       guardada: true,
       guardadosCount: publicacion.guardadosCount,
@@ -116,6 +120,8 @@ export class PublicacionesService {
     publicacion.guardadosCount = publicacion.guardados.length;
     await publicacion.save();
 
+    await publicacion.populate('usuario', 'nombreUsuario');
+
     return {
       guardada: false,
       guardadosCount: publicacion.guardadosCount,
@@ -129,44 +135,39 @@ export class PublicacionesService {
       throw new NotFoundException('Usuario no encontrado');
     }
 
-    return this.publiModel
-      .find({
+    return this.publiModel.find({
         guardados: usuario._id,
         activo: { $ne: false },
-      })
-      .populate('usuario', 'nombreUsuario')
-      .sort({ createdAt: -1, _id: -1 })
-      .exec();
+      }).populate('usuario', 'nombreUsuario').sort({ createdAt: -1, _id: -1 }).exec();
   }
 
   async Like(publiId: string, userId: string) {
-    if (!userId) {
-      throw new BadRequestException('Usuario no válido o no autenticado');
+      if (!userId) {
+        throw new BadRequestException('Usuario no válido o no autenticado');
+      }
+
+      const publicacion = await this.publiModel.findById(publiId);
+      if (!publicacion) {
+        throw new NotFoundException('Publicación no encontrada');
+      }
+
+      if (!publicacion.likes) {
+        publicacion.likes = [];
+      }
+
+      const index = publicacion.likes.findIndex((id) => id.toString() === userId.toString());
+
+      if (index !== -1) {
+        publicacion.likes.splice(index, 1);
+      } else {
+        publicacion.likes.push(new Types.ObjectId(userId));
+      }
+
+      publicacion.likesCount = publicacion.likes.length;
+      await publicacion.save();
+      return publicacion.populate('usuario', 'nombreUsuario');
     }
 
-    const publicacion = await this.publiModel.findById(publiId);
-    if (!publicacion) {
-      throw new NotFoundException('Publicación no encontrada');
-    }
-
-    if (!publicacion.likes) {
-      publicacion.likes = [];
-    }
-
-    
-    const index = publicacion.likes.findIndex((id) => id.toString() === userId.toString());
-
-    if (index !== -1) {
-      publicacion.likes.splice(index, 1);
-    } else {
-      publicacion.likes.push(new Types.ObjectId(userId));
-    }
-    
-    publicacion.likesCount = publicacion.likes.length;
-    return publicacion.save();
-  }
-
- 
   async bajaLogica(publiId: string, userId: string, esAdmin: boolean) {
     const publicacion = await this.publiModel.findById(publiId);
     if (!publicacion) {

@@ -65,6 +65,7 @@
           <app-publicaciones-ind
             [publi]="publi"
             (like)="darLike($event)">
+            
           </app-publicaciones-ind>
         </div>
 
@@ -99,7 +100,7 @@
       }
   }@else {
     @for (publi of publicaciones(); track publi._id) {
-        <app-publicaciones-ind [publi]="publi" (like)="darLike($event)" (delete)="eliminarPublicacion($event)"></app-publicaciones-ind>
+        <app-publicaciones-ind [publi]="publi" (like)="darLike($event)" (delete)="eliminarPublicacion($event)" (guardar)="guardar($event)"></app-publicaciones-ind>
       }
   }
     
