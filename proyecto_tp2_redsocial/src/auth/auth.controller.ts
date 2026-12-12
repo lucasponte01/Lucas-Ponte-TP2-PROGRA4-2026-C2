@@ -47,13 +47,10 @@ export class AuthController {
     };
   }
 
-  @UseGuards(TokenGuard)
+ @UseGuards(TokenGuard)
   @Post('refrescar')
   async refrescar(@Req() req: any) {
-    
-    const nombreUsuario = req.body.user;
-    
-    
+    const nombreUsuario = req.user?.nombreUsuario || req.body?.user;
     return await this.authService.refrescarToken(nombreUsuario);
   }
 }
