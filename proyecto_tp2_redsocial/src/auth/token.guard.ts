@@ -1,9 +1,21 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
 import jwt from 'jsonwebtoken';
+import { Usuario } from '../usuarios/entities/usuario.entity.js';
 
 @Injectable()
 export class TokenGuard implements CanActivate {
-  canActivate(context: ExecutionContext): boolean {
+  constructor(
+    @InjectModel(Usuario.name) private readonly usuarioModel: Model<Usuario>,
+  ) {}
+
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const req = context.switchToHttp().getRequest();
     const authHeader: string | undefined = req.headers.authorization;
 
@@ -16,14 +28,29 @@ export class TokenGuard implements CanActivate {
 
     try {
       const valido: any = jwt.verify(token, clave);
+      const nombreUsuario = valido.user;
+
+      if (!nombreUsuario) {
+        throw new UnauthorizedException('Token sin usuario válido');
+      }
+
+      const usuarioDB = await this.usuarioModel.findOne({ nombreUsuario }).select('nombreUsuario perfil activo').exec();
+
+      if (!usuarioDB || usuarioDB.activo === false) {
+        throw new UnauthorizedException('Usuario deshabilitado o inexistente');
+      }
 
       req.user = {
-        nombreUsuario: valido.user,
-        perfil: valido.perfil,
+        nombreUsuario: usuarioDB.nombreUsuario,
+        userId: usuarioDB._id.toString(),
+        perfil: usuarioDB.perfil,
       };
 
       return true;
-    } catch {
+    } catch (error) {
+      if (error instanceof UnauthorizedException) {
+        throw error;
+      }
       throw new UnauthorizedException('Token inválido o expirado');
     }
   }
