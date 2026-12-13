@@ -1,0 +1,46 @@
+<app-modal-inactividad></app-modal-inactividad>
+
+<header class="bloop-navbar">
+  <div class="bloop-logo">
+    <a routerLink="/feed">
+      <img src="assets/logo_bloop-removebg-preview.png" alt="Logo Bloop" class="logo-img">
+    </a>
+  </div>
+
+  <nav class="bloop-nav-links">
+    <a routerLink="/feed" class="nav-link">Inicio</a>
+    <a routerLink="/crear-publicacion" class="nav-link">Crear Publi</a>
+    <a routerLink="/perfil" class="nav-link">Mi Perfil</a>
+    <button (click)="cerrarsesion()" class="btn-cerrar-sesion">
+      <i class="bi bi-box-arrow-right"></i>
+    </button>
+  </nav>
+</header>
+
+<main class="feed-container">
+  <div class="feed-header">
+    <h1 class="feed-title">Publicaciones Guardadas</h1>
+  </div>
+
+  @if (error()) {
+    <div class="error-banner">{{ error() }}</div>
+  }
+
+    @if (publicaciones().length === 0) {
+    <div class="estado-vacio-card">
+      <i class="bi bi-envelope-open" style="font-size: 2rem; color: #F28705;"></i>
+      <p>Todavía no guardaste ninguna publicación.</p>
+      <a routerLink="/feed" class="btn-volver-feed">Explorar el muro</a>
+    </div>
+  } @else {
+    <div class="feed-list">
+      @for (publi of publicaciones(); track publi._id) {
+        <app-publicaciones-ind
+          [publi]="publi"
+          (like)="darLike($event)"
+          (guardar)="quitarDeGuardados($event)">
+        </app-publicaciones-ind>
+      }
+    </div>
+  }
+</main>

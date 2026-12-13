@@ -1,0 +1,133 @@
+
+:host {
+  --bg-main: #1a0517;       
+  --bg-card: #59124D;        
+  --bg-navbar: #2c0826;       
+  --border-color: #F2A649;   
+  --border-hover: #F28705;    
+  --text-main: #ffffff;       
+  --text-muted: #f3d5a3;     
+  --accent-amber: #F28705;    
+  --accent-amber-hover: #d67504; 
+  --accent-red: #ff5c5c;      
+  --bg-red-muted: #8C0303;    
+}
+
+/* --- NAVBAR --- */
+.bloop-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--bg-navbar);
+  border-bottom: 1px solid var(--border-color);
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+.bloop-logo {
+  display: flex;
+  align-items: center;
+}
+
+.bloop-logo a {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.logo-img {
+  height: 70px;     
+  width: auto;       
+  object-fit: contain;   
+  display: block;
+}
+
+.bloop-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.nav-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--accent-amber);
+}
+
+.btn-cerrar-sesion {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: rgba(242, 25, 5, 0.14);
+  color: #ff6b5b;
+  border: 1.5px solid rgba(242, 25, 5, 0.55);
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-cerrar-sesion i {
+  font-size: 1.1rem;
+  color: inherit;
+}
+
+.btn-cerrar-sesion:hover {
+  background-color: #8C0303;
+  border-color: #F21905;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.btn-cerrar-sesion:active {
+  transform: translateY(0);
+}
+
+.estado-vacio {
+  text-align: center;
+  color: #f3d5a3;
+  margin-top: 2rem;
+}
+
+.estado-vacio-card {
+  max-width: 500px;
+  margin: 2.5rem auto;
+  padding: 2rem;
+  background-color: #59124D;
+  border: 2px solid #F2A649;
+  border-radius: 16px;
+  text-align: center;
+  color: #f3d5a3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.btn-volver-feed {
+  padding: 0.55rem 1.2rem;
+  background-color: #F28705;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-volver-feed:hover {
+  background-color: #d97704;
+}

@@ -32,6 +32,12 @@ export class PublicacionesController {
   @Post(':id/like')
   darLike(@Param('id') id: string, @Body('userId') userId: string) {
     return this.publicacionesService.Like(id, userId);
+  } 
+
+  @Get('guardados')
+      @UseGuards(TokenGuard)
+      obtenerGuardadas(@Req() req: any) {
+        return this.publicacionesService.obtenerGuardadas(req.user.nombreUsuario);
   }
 
   @Get(':id')
@@ -42,8 +48,10 @@ export class PublicacionesController {
   @Patch(':id/alta')
   darDeAlta(@Param('id') id: string, @Body('esAdmin') esAdmin: boolean) {
   return this.publicacionesService.altaLogica(id, esAdmin || false);
-}
+  }
 
+  
+    
   @Delete(':id')
   remove(@Param('id') id: string, 
     @Body('userId') userId: string,
@@ -51,11 +59,7 @@ export class PublicacionesController {
     return this.publicacionesService.remove(id, userId, esAdmin || false );
   }
 
-  @Get('guardados')
-  @UseGuards(TokenGuard)
-  obtenerGuardadas(@Req() req: any) {
-    return this.publicacionesService.obtenerGuardadas(req.user.nombreUsuario);
-  }
+  
 
   @Post(':id/guardar')
   @UseGuards(TokenGuard)
@@ -69,3 +73,4 @@ export class PublicacionesController {
     return this.publicacionesService.quitarGuardado(id, req.user.nombreUsuario);
   }
 }
+

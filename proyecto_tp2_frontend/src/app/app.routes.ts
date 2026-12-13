@@ -50,5 +50,9 @@ export const routes: Routes = [
         path:'estadisticas_admin',
         loadComponent: () => import('./pages/estadisticas-admin/estadisticas-admin').then(m => m.EstadisticasAdmin),
         canActivate:[adminGuard]
+    },
+    {
+        path:'guardados',
+        loadComponent: () => import('./pages/guardados/guardados').then(m => m.Guardados),  
     }
 ];
