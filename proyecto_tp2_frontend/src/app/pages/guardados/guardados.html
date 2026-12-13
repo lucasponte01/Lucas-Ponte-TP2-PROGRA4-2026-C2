@@ -30,7 +30,7 @@
     <div class="estado-vacio-card">
       <i class="bi bi-envelope-open" style="font-size: 2rem; color: #F28705;"></i>
       <p>Todavía no guardaste ninguna publicación.</p>
-      <a routerLink="/feed" class="btn-volver-feed">Explorar el muro</a>
+
     </div>
   } @else {
     <div class="feed-list">
@@ -38,6 +38,7 @@
         <app-publicaciones-ind
           [publi]="publi"
           (like)="darLike($event)"
+          (delete)="eliminarPublicacion($event)"
           (guardar)="quitarDeGuardados($event)">
         </app-publicaciones-ind>
       }

@@ -12,6 +12,16 @@
   --accent-red: #ff5c5c;      
   --bg-red-muted: #8C0303;    
 }
+.error-banner {
+  background: #8C0303;
+  color: white;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
 
 body {
   background-color: var(--bg-main);

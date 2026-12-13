@@ -97,6 +97,16 @@
 .btn-cerrar-sesion:active {
   transform: translateY(0);
 }
+.error-banner {
+  background: #8C0303;
+  color: white;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 500;
+}
 
 .estado-vacio {
   text-align: center;

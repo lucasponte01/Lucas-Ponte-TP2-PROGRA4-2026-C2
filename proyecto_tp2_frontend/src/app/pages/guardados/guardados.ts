@@ -68,6 +68,22 @@ export class Guardados implements OnInit{
     });
   }
 
+  eliminarPublicacion(id: string) {
+    const userId = this.authService.obtener_usuario();
+    if (!userId) return;
+
+    this.publiService.eliminarPublicacion(id, userId, false).subscribe({
+      next: () => {
+        this.publicaciones.update((pubs) => pubs.filter((p) => p._id !== id));
+      },
+      error: (err) => {
+        this.error.set(
+          'Error al eliminar la publicación: ' + (err.error?.message || err.message)
+        );
+      },
+    });
+  }
+
   cerrarsesion() {
     this.authService.logout();
   }
