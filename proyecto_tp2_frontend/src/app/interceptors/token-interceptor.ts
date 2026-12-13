@@ -3,9 +3,11 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { AuthService } from '../services/authServices';
 
 export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
+  const authService = inject(AuthService);
   const token = localStorage.getItem('token');
 
   if (!token) {
@@ -23,10 +25,7 @@ export const tokenInterceptor: HttpInterceptorFn = (req, next) => {
       
       if (error.status === 401) {
         console.warn("Sesión expirada o no autorizada. Limpiando credenciales...");
-        
-        localStorage.clear();
-       
-        router.navigateByUrl('/login');
+        authService.logout();
       }
 
       return throwError(() => error);
