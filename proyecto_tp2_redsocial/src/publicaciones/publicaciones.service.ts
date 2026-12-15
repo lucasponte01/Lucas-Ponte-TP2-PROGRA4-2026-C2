@@ -51,7 +51,7 @@ export class PublicacionesService {
     let sortCriteria: any = { createdAt: -1 };
 
     if (params.sort === 'likes') {
-      sortCriteria = { likesCount: -1 };
+      sortCriteria = { likesCount: -1, createdAt: -1 };
     } else if (params.sort === 'guardados') {
       sortCriteria = { guardadosCount: -1, createdAt: -1 };
     } else if (params.sort === 'fecha_asc') {
