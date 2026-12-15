@@ -53,10 +53,11 @@ export class PublicacionesService {
     if (params.sort === 'likes') {
       sortCriteria = { likesCount: -1 };
     } else if (params.sort === 'guardados') {
-      sortCriteria = { guardadosCount: -1 };
+      sortCriteria = { guardadosCount: -1, createdAt: -1 };
     } else if (params.sort === 'fecha_asc') {
       sortCriteria = { createdAt: 1 };
-    }
+    } 
+
 
     return this.publiModel.find(filtro).populate('usuario', 'nombreUsuario').sort(sortCriteria).skip(offsetNum).limit(limitNum).exec();
   }
