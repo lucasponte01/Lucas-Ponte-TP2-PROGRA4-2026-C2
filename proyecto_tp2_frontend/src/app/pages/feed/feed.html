@@ -74,7 +74,7 @@
             [value]="destinatarioId()"
             (change)="destinatarioId.set($any($event.target).value)"
           >
-            <option value="">Seleccioná un usuario...</option>
+            <option class="feed-select-orden" value="">Seleccioná un usuario...</option>
             @for (u of usuariosDisponibles(); track u._id) {
               <option [value]="u._id">{{ u.nombreUsuario }}</option>
             }
@@ -129,6 +129,7 @@
             <option value="fecha">Más recientes (Fecha)</option>
             <option value="likes">Con más likes</option>
             <option value="guardados">Más guardadas</option>
+            <option value="compartir">Más compartidas</option>
           </select>
         </div>
       </div>

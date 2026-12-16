@@ -100,9 +100,46 @@
       }
   }@else {
     @for (publi of publicaciones(); track publi._id) {
-        <app-publicaciones-ind [publi]="publi" (like)="darLike($event)" (delete)="eliminarPublicacion($event)" (guardar)="guardar($event)"></app-publicaciones-ind>
+        <app-publicaciones-ind [publi]="publi" (like)="darLike($event)" (delete)="eliminarPublicacion($event)" (guardar)="guardar($event)" (compartir)="abrirModalCompartir($event)"></app-publicaciones-ind>
       }
   }
     
-
 </main>
+@if (publiACompartir()) {
+      <div class="modal-overlay" (click)="cerrarModalCompartir()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <h3>Compartir publicación</h3>
+          <p>Elegí a qué usuario querés enviársela:</p>
+
+          <select
+            class="feed-select-orden modal-select-usuario"
+            [value]="destinatarioId()"
+            (change)="destinatarioId.set($any($event.target).value)"
+          >
+            <option class="feed-select-orden" value="">Seleccioná un usuario...</option>
+            @for (u of usuariosDisponibles(); track u._id) {
+              <option [value]="u._id">{{ u.nombreUsuario }}</option>
+            }
+          </select>
+
+          <div class="modal-acciones">
+            <button
+              type="button"
+              class="btn-extender"
+              [disabled]="!destinatarioId() || enviandoCompartido()"
+              (click)="confirmarCompartir()"
+            >
+              {{ enviandoCompartido() ? 'Enviando...' : 'Compartir' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn-salir"
+              (click)="cerrarModalCompartir()"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    }

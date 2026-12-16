@@ -23,16 +23,63 @@
 
     
     @if (publicacion(); as pub) {
-    <div class="publi-card-grande">
-      <h2>{{ pub.titulo }}</h2>
-      <p class="publi-mensaje">{{ pub.usuario?.nombreUsuario | arrobaNombre }}</p>
-      @if (pub.imagen) {
-        <img [src]="pub.imagen" alt="Imagen de la publicación" class="publi-img-grande">
-      }
-      <p class="publi-mensaje">{{ pub.mensaje }}</p>
-      <span class="publi-fecha">{{ pub.createdAt | tiempoRelativo }}</span>
-    </div>
-  }
+      <div class="publi-card-grande">
+        <h2>{{ pub.titulo }}</h2>
+        <p class="publi-mensaje">{{ pub.usuario?.nombreUsuario | arrobaNombre }}</p>
+        @if (pub.imagen) {
+          <img [src]="pub.imagen" alt="Imagen de la publicación" class="publi-img-grande">
+        }
+        <p class="publi-mensaje">{{ pub.mensaje }}</p>
+        <span class="publi-fecha">{{ pub.createdAt | tiempoRelativo }}</span>
+
+        <div class="detalle-acciones">
+          <div class="detalle-acciones-izq">
+            <button type="button" (click)="darLike()" class="btn-like">
+              @if (dioLike) {
+                <i class="bi bi-heart-fill" style="color: #F21905;"></i>
+              } @else {
+                <i class="bi bi-heart" style="color: #F21905;"></i>
+              }
+            </button>
+
+            <button
+              type="button"
+              (click)="guardar()"
+              class="btn-guardar-publi"
+              [title]="estaGuardada ? 'Quitar de guardados' : 'Guardar publicación'"
+            >
+              @if (estaGuardada) {
+                <i class="bi bi-envelope" style="color: #F28705;"></i>
+              } @else {
+                <i class="bi bi-envelope-open" style="color: #f3d5a3;"></i>
+              }
+            </button>
+          </div>
+
+          <div class="detalle-acciones-der">
+            <button
+              *appSoloAdmin
+              type="button"
+              class="btn-compartir"
+              title="Compartir publicación"
+              (click)="abrirModalCompartir()"
+            >
+              <i class="bi bi-share"></i>
+            </button>
+
+            <button
+              *appSoloAdmin
+              type="button"
+              (click)="eliminarPublicacion()"
+              class="btn-eliminar"
+              title="Eliminar publicación"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
 
     
     <section class="comentarios-section">
@@ -80,4 +127,42 @@
       }
     </section>
   </main>
+      @if (publiACompartir()) {
+      <div class="modal-overlay" (click)="cerrarModalCompartir()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <h3>Compartir publicación</h3>
+          <p>Elegí a qué usuario querés enviársela:</p>
+
+          <select
+            class="modal-select-usuario"
+            [value]="destinatarioId()"
+            (change)="destinatarioId.set($any($event.target).value)"
+          >
+            <option value="">Seleccioná un usuario...</option>
+            @for (u of usuariosDisponibles(); track u._id) {
+              <option [value]="u._id">{{ u.nombreUsuario }}</option>
+            }
+          </select>
+
+          <div class="modal-acciones">
+            <button
+              type="button"
+              class="btn-extender"
+              [disabled]="!destinatarioId() || enviandoCompartido()"
+              (click)="confirmarCompartir()"
+            >
+              {{ enviandoCompartido() ? 'Enviando...' : 'Compartir' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn-salir"
+              (click)="cerrarModalCompartir()"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    }
 </body>
