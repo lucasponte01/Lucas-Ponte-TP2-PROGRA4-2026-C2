@@ -1,9 +1,11 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Req } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Req, UseGuards } from '@nestjs/common';
 import { CompartirService } from './compartir.service.js';
 import { CreateCompartirDto } from './dto/create-compartir.dto.js';
 import { UpdateCompartirDto } from './dto/update-compartir.dto.js';
+import { TokenGuard } from '../auth/token.guard.js';
 
 @Controller('compartir')
+@UseGuards(TokenGuard)
 export class CompartirController {
   constructor(private readonly compartirService: CompartirService) {}
 
