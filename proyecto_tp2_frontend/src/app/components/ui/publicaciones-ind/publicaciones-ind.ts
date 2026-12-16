@@ -20,6 +20,7 @@ export class PublicacionesInd {
   @Output() like = new EventEmitter<string>();
   @Output() delete = new EventEmitter<string>();
   @Output() guardar = new EventEmitter<string>();
+  @Output() compartir = new EventEmitter<string>();
 
   get dioLike(): boolean {
     const userId = this.authService.obtener_usuario();
@@ -61,6 +62,12 @@ export class PublicacionesInd {
   onGuardarClick() {
     if (this.publi._id) {
       this.guardar.emit(this.publi._id);
+    }
+  }
+
+  onCompartirClick() {
+    if (this.publi._id) {
+      this.compartir.emit(this.publi._id);
     }
   }
 }

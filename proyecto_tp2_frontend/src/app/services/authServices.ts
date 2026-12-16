@@ -28,28 +28,32 @@ export class AuthService {
   }
 
   login(credentials: { identificador: string; contrasena: string }): Observable<any> {
-  return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
-    tap((data: any) => {
-      const user = data.usuario || data.user || data;
+    return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
+      tap((data: any) => {
+        const user = data.usuario || data.user || data;
 
-      if (user) {
-        localStorage.setItem('token', data.access_token);
-        localStorage.setItem('userId', data.userId);
-        localStorage.setItem('nombreUsuario', data.nombreUsuario || 'Usuario');
-        localStorage.setItem('correo', data.correo || '');
-        localStorage.setItem('descripcionBreve', data.descripcionBreve || '');
-        localStorage.setItem('fechaNacimiento', data.fechaNacimiento || '');
-        localStorage.setItem('imagenPerfil', data.imagenPerfil || '');
-        localStorage.setItem('perfil', data.perfil || user.perfil || 'usuario');
-        
-        console.log("Sesión guardada correctamente:", user);
-        this.router.navigateByUrl('/feed');
-      } else {
-        console.error("Estructura de respuesta de login desconocida:", data);
-      }
-    })
-  );
-}
+        if (user) {
+          localStorage.setItem('token', data.access_token);
+          localStorage.setItem('userId', data.userId);
+          localStorage.setItem('nombreUsuario', data.nombreUsuario || 'Usuario');
+          localStorage.setItem('correo', data.correo || '');
+          localStorage.setItem('descripcionBreve', data.descripcionBreve || '');
+          localStorage.setItem('fechaNacimiento', data.fechaNacimiento || '');
+          localStorage.setItem('imagenPerfil', data.imagenPerfil || '');
+          localStorage.setItem('perfil', data.perfil || user.perfil || 'usuario');
+          
+          console.log("Sesión guardada correctamente:", user);
+          this.router.navigateByUrl('/feed');
+        } else {
+          console.error("Estructura de respuesta de login desconocida:", data);
+        }
+      })
+    );
+  }
+
+  obtener_usuarios() {
+    return this.http.get<any[]>(`${this.apiUrl}/disponibles`);
+  }
 
 
   verificacion_logeo(): boolean {

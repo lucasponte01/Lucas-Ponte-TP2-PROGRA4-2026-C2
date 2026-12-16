@@ -1,0 +1,60 @@
+<app-modal-inactividad></app-modal-inactividad>
+
+  <header class="bloop-navbar">
+      <div class="bloop-logo">
+        <a routerLink="/feed">
+          <img src="assets/logo_bloop-removebg-preview.png" alt="Logo Bloop" class="logo-img">
+        </a>
+      </div>
+
+      <nav class="bloop-nav-links">
+        <a routerLink="/crear-publicacion" class="nav-link">Crear Publi</a>
+        <a routerLink="/perfil" class="nav-link">Mi Perfil</a>
+        <a routerLink="/guardados" class="nav-link">Mis guardados</a>
+        <button (click)="cerrarsesion()" class="btn-cerrar-sesion">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </nav>
+    </header>
+<main class="feed-container">
+
+
+  @if (error()) {
+    <div class="error-banner">{{ error() }}</div>
+  } 
+  
+  @if (compartidos().length === 0) {
+    <div class="feed-empty">Todavía no te compartieron publicaciones.</div>
+  } @else {
+    <div class="feed-list">
+      @for (item of compartidos(); track item._id) {
+        <article class="publi-card">
+          <div class="publi-header">
+            <p class="publi-username">
+              Compartida por <strong>@{{ item.remitente?.nombreUsuario || 'usuario' }}</strong>
+            </p>
+            @if (item.publicacion?.usuario?.nombreUsuario) {
+              <span class="publi-fecha">
+                Autor original: @{{ item.publicacion.usuario?.nombreUsuario }}
+              </span>
+            }
+          </div>
+
+          <div class="publi-body">
+            <h2 class="publi-titulo">{{ item.publicacion?.titulo }}</h2>
+            <p class="publi-mensaje">{{ item.publicacion?.mensaje }}</p>
+          </div>
+
+          @if (item.publicacion?.imagen) {
+            <div class="publi-imagen-wrapper">
+              <img
+                [src]="item.publicacion.imagen"
+                [alt]="item.publicacion.titulo || 'Imagen de publicación'"
+                class="publi-imagen">
+            </div>
+          }
+        </article>
+      }
+    </div>
+  }
+</main>

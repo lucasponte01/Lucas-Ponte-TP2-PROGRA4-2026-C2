@@ -12,6 +12,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { VisitasPerfilModule } from './visitas-perfil/visitas-perfil.module.js';
 import { IngresosModule } from './ingresos/ingresos.module.js';
+import { CompartirModule } from './compartir/compartir.module.js';
 
 
 @Module({
@@ -32,6 +33,7 @@ imports: [
     EstadisticasModule,
     VisitasPerfilModule,
     IngresosModule,
+    CompartirModule,
   ],
   controllers: [AppController, HealthController],
   providers: [

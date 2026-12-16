@@ -54,5 +54,10 @@ export const routes: Routes = [
     {
         path:'guardados',
         loadComponent: () => import('./pages/guardados/guardados').then(m => m.Guardados),  
+    },
+    {
+        path:'compartidos',
+        loadComponent: () => import('./pages/compartidos/compartidos').then(m => m.Compartidos),  
     }
+
 ];

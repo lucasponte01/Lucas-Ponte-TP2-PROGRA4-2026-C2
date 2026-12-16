@@ -14,6 +14,7 @@
         <a routerLink="/crear-publicacion" class="nav-link">Crear Publi</a>
         <a routerLink="/perfil" class="nav-link">Mi Perfil</a>
         <a routerLink="/guardados" class="nav-link">Mis guardados</a>
+        <a routerLink="/compartidos" class="nav-link">Compartidos</a>
         <button (click)="cerrarsesion()" class="btn-cerrar-sesion">
           <i class="bi bi-box-arrow-right"></i>
         </button>
@@ -48,6 +49,7 @@
             (like)="darLike($event)"
             (guardar)="guardar($event)"
             (delete)="eliminarPublicacion($event)">
+            (compartir)="abrirModalCompartir($event)">
           </app-publicaciones-ind>
         } 
       </div>
@@ -60,6 +62,44 @@
         }
       </div>
     </main>
+    @if (publiACompartir()) {
+      <div class="modal-overlay" (click)="cerrarModalCompartir()">
+        <div class="modal-content" (click)="$event.stopPropagation()">
+          <h3>Compartir publicación</h3>
+          <p>Elegí a qué usuario querés enviársela:</p>
+
+          <select
+            class="feed-select-orden modal-select-usuario"
+            [value]="destinatarioId()"
+            (change)="destinatarioId.set($any($event.target).value)"
+          >
+            <option value="">Seleccioná un usuario...</option>
+            @for (u of usuariosDisponibles(); track u._id) {
+              <option [value]="u._id">{{ u.nombreUsuario }}</option>
+            }
+          </select>
+
+          <div class="modal-acciones">
+            <button
+              type="button"
+              class="btn-extender"
+              [disabled]="!destinatarioId() || enviandoCompartido()"
+              (click)="confirmarCompartir()"
+            >
+              {{ enviandoCompartido() ? 'Enviando...' : 'Compartir' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn-salir"
+              (click)="cerrarModalCompartir()"
+            >
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    }
   }
 
   @case ('admin') {

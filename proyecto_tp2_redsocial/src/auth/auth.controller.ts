@@ -27,6 +27,12 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
+  @Get('disponibles')
+  @UseGuards(TokenGuard)
+  listarDisponibles() {
+    return this.authService.listarDisponibles();
+  }
+
   @Get('verificar')
   @UseGuards(TokenGuard) 
   verificarToken(@Req() req: any) {

@@ -90,6 +90,10 @@ export class AuthService {
         };
     }
 
+    listarDisponibles() {
+    return this.usermodel.find({ activo: { $ne: false } }).select('nombreUsuario imagenPerfil').sort({ nombreUsuario: 1 }).exec();
+    }
+
     generartoken(user: string , perfil: string = 'usuario') {
         const clave = process.env.JWT_SECRET || 'clave_secreta_por_defecto';
         const payload = {
