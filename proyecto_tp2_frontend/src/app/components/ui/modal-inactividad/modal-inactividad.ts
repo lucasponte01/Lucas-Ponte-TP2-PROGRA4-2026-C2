@@ -14,8 +14,8 @@ export class ModalInactividad implements OnInit, OnDestroy {
   private tiempo_inactivo: any;
   private tiempo_gracia_modal: any;
   private intervalo_token: any;
-  private readonly modal_tiempo_limite = 90 * 1000;// 10 * 60 * 1000
-  private readonly tiempo_espera_respuesta = 30 * 1000; //  2 * 60 * 1000 
+  private readonly modal_tiempo_limite = 10 * 60 * 1000;
+  private readonly tiempo_espera_respuesta = 2 * 60 * 1000; 
 
   private auth = inject(AuthService);
   private root = inject(Router)

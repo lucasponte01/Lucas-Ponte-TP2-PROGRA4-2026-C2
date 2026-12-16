@@ -6,12 +6,14 @@ import { Publicacione } from './entities/publicacione.entity.js';
 import { Model, Types } from 'mongoose';
 import { CloudinaryService } from '../auth/cloudinary-service.js';
 import { Usuario } from '../usuarios/entities/usuario.entity.js';
+import { Compartir } from '../compartir/entities/compartir.entity.js';
 
 @Injectable()
 export class PublicacionesService {
   constructor(
   @InjectModel(Publicacione.name) private publiModel: Model<Publicacione>,
   @InjectModel(Usuario.name) private usuarioModel: Model<Usuario>,
+  @InjectModel(Compartir.name) private compartirModel: Model<Compartir>,
   private readonly cloudinaryService: CloudinaryService,
 ) {}
 
@@ -34,8 +36,13 @@ export class PublicacionesService {
     return nuevaPubli.save();
   }
 
-  findAll(params: { limit?: string; offset?: string; sort?: string; userId?: string; incluirInactivos?: string;}) {
-
+  async findAll(params: {
+    limit?: string;
+    offset?: string;
+    sort?: string;
+    userId?: string;
+    incluirInactivos?: string;
+  }) {
     const limitNum = params.limit ? parseInt(params.limit, 10) : 10;
     const offsetNum = params.offset ? parseInt(params.offset, 10) : 0;
 
@@ -43,10 +50,12 @@ export class PublicacionesService {
     if (params.incluirInactivos !== 'true') {
       filtro.activo = { $ne: false };
     }
-    
+
     if (params.userId) {
-      filtro.usuario = new Types.ObjectId(params.userId); 
+      filtro.usuario = new Types.ObjectId(params.userId);
     }
+
+    const publicaciones = await this.publiModel.find(filtro).populate('usuario', 'nombreUsuario').sort({ createdAt: -1 }).exec();
 
     let sortCriteria: any = { createdAt: -1 };
 
@@ -56,8 +65,39 @@ export class PublicacionesService {
       sortCriteria = { guardadosCount: -1, createdAt: -1 };
     } else if (params.sort === 'fecha_asc') {
       sortCriteria = { createdAt: 1 };
-    } 
+    } else if (params.sort === 'compartir') {
+      const conteos = await this.compartirModel
+        .aggregate([
+          {
+            $group: {
+              _id: '$publicacion',
+              totalCompartidos: { $sum: 1 },
+            },
+          },
+        ]).exec();
 
+      const mapaCompartidos = new Map<string, number>();
+      for (const item of conteos) {
+        if (item?._id) {
+          mapaCompartidos.set(item._id.toString(), item.totalCompartidos || 0);
+        }
+      }
+
+      publicaciones.sort((a: any, b: any) => {
+        const countA = mapaCompartidos.get(a._id.toString()) ?? 0;
+        const countB = mapaCompartidos.get(b._id.toString()) ?? 0;
+
+        if (countB !== countA) {
+          return countB - countA;
+        }
+
+        const fechaA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const fechaB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return fechaB - fechaA;
+      });
+
+      return publicaciones.slice(offsetNum, offsetNum + limitNum);
+    }
 
     return this.publiModel.find(filtro).populate('usuario', 'nombreUsuario').sort(sortCriteria).skip(offsetNum).limit(limitNum).exec();
   }
