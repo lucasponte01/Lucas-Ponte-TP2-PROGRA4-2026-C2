@@ -9,7 +9,7 @@ import { environment } from "../../enviroments/environments";
 })
 export class CompartidosService {
   private http = inject(HttpClient);
-  private apiUrl = `${environment.API_URL}/compartidos`;
+  private apiUrl = `${environment.API_URL}/compartir`;
 
   compartirPublicacion(publicacionId: string, destinatarioId: string): Observable<any> {
     return this.http.post(this.apiUrl, { publicacionId, destinatarioId });
