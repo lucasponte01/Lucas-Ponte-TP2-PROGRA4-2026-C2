@@ -34,6 +34,7 @@ imports: [
     VisitasPerfilModule,
     IngresosModule,
     CompartirModule,
+    CompartirModule,
   ],
   controllers: [AppController, HealthController],
   providers: [

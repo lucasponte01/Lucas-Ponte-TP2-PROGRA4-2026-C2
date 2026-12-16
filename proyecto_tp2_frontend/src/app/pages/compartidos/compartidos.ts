@@ -3,9 +3,10 @@ import { CompartidosService } from '../../services/compartir/compartir';
 import { CompartidoItem } from '../../interfaces/compartir';
 import { ModalInactividad } from '../../components/ui/modal-inactividad/modal-inactividad';
 import { AuthService } from '../../services/authServices';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [ModalInactividad],
+  imports: [ModalInactividad , RouterLink],
   selector: 'app-compartidos',
   styleUrl: './compartidos.css',
   templateUrl: './compartidos.html',
