@@ -5,6 +5,7 @@ import { PublicacionesInd } from '../../components/ui/publicaciones-ind/publicac
 import { Publicacion } from '../../interfaces/publicaciones';
 import { AuthService } from '../../services/authServices';
 import { Publicaciones } from '../../services/publi/publicaciones';
+import { CompartidosService } from '../../services/compartir/compartir';
 
 @Component({
   imports: [RouterLink, PublicacionesInd, ModalInactividad],
@@ -15,6 +16,7 @@ import { Publicaciones } from '../../services/publi/publicaciones';
 export class Guardados implements OnInit{
   private publiService = inject(Publicaciones);
   private authService = inject(AuthService);
+  private compartidosService = inject(CompartidosService);
 
   publicaciones = signal<Publicacion[]>([]);
   error = signal<string>('');
@@ -80,6 +82,58 @@ export class Guardados implements OnInit{
         this.error.set(
           'Error al eliminar la publicación: ' + (err.error?.message || err.message)
         );
+      },
+    });
+  }
+
+  usuariosDisponibles = signal<any[]>([]);
+  publiACompartir = signal<string | null>(null);
+  destinatarioId = signal<string>('');
+  enviandoCompartido = signal<boolean>(false);
+
+  abrirModalCompartir(publiId: string) {
+    this.destinatarioId.set('');
+    this.enviandoCompartido.set(false);
+    this.publiACompartir.set(publiId);
+
+    const miId = this.authService.obtener_usuario();
+
+    
+    this.authService.obtener_usuarios().subscribe({
+      next: (lista: any[]) => {
+        const filtrados = (Array.isArray(lista) ? lista : []).filter(
+          (u) => u._id !== miId && u.activo !== false
+        );
+        this.usuariosDisponibles.set(filtrados);
+      },
+      error: () => {
+      },
+    });
+  }
+
+  cerrarModalCompartir() {
+    this.publiACompartir.set(null);
+    this.destinatarioId.set('');
+    this.enviandoCompartido.set(false);
+  }
+
+  confirmarCompartir() {
+    const publicacionId = this.publiACompartir();
+    const destinatarioId = this.destinatarioId();
+
+    if (!publicacionId || !destinatarioId || this.enviandoCompartido()) {
+      return;
+    }
+
+    this.enviandoCompartido.set(true);
+
+    this.compartidosService.compartirPublicacion(publicacionId, destinatarioId).subscribe({
+      next: (res) => {
+        this.enviandoCompartido.set(false);
+        setTimeout(() => this.cerrarModalCompartir(), 900);
+      },
+      error: (err) => {
+        this.enviandoCompartido.set(false);
       },
     });
   }
