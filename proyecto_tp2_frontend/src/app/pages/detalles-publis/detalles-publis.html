@@ -144,6 +144,10 @@
             }
           </select>
 
+          @if (msj()) {
+            <p class="modal-msj">{{ msj() }}</p>
+          }
+
           <div class="modal-acciones">
             <button
               type="button"
