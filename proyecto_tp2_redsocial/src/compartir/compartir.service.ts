@@ -62,12 +62,9 @@ export class CompartirService {
       .populate({
         path: 'publicacion',
         populate: { path: 'usuario', select: 'nombreUsuario' },
-      })
-      .populate('remitente', 'nombreUsuario imagenPerfil')
-      .sort({ createdAt: -1 })
-      .exec();
+      }).populate('remitente', 'nombreUsuario imagenPerfil').sort({ createdAt: -1 }).exec();
 
-    // Filtramos por si alguna publicación referenciada fue dada de baja
+    
     return items.filter(
       (item) => item.publicacion && (item.publicacion as any).activo !== false,
     );

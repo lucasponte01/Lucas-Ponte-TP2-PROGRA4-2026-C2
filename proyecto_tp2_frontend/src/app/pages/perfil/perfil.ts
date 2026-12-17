@@ -223,11 +223,13 @@ export class Perfil {
   publiACompartir = signal<string | null>(null);
   destinatarioId = signal<string>('');
   enviandoCompartido = signal<boolean>(false);
+  msj = signal("")
 
   abrirModalCompartir(publiId: string) {
     this.destinatarioId.set('');
     this.enviandoCompartido.set(false);
     this.publiACompartir.set(publiId);
+    this.msj.set("")
 
     const miId = this.authService.obtener_usuario();
 
@@ -248,11 +250,13 @@ export class Perfil {
     this.publiACompartir.set(null);
     this.destinatarioId.set('');
     this.enviandoCompartido.set(false);
+    this.msj.set("")
   }
 
   confirmarCompartir() {
     const publicacionId = this.publiACompartir();
     const destinatarioId = this.destinatarioId();
+    this.msj.set("")
 
     if (!publicacionId || !destinatarioId || this.enviandoCompartido()) {
       return;
@@ -264,9 +268,11 @@ export class Perfil {
       next: (res) => {
         this.enviandoCompartido.set(false);
         setTimeout(() => this.cerrarModalCompartir(), 900);
+        this.msj.set("Publicacion compartida")
       },
       error: (err) => {
         this.enviandoCompartido.set(false);
+        this.msj.set("Esta publicacion no se pudo compartir")
       },
     });
   }

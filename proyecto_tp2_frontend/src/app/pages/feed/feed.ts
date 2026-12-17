@@ -107,7 +107,7 @@ export class Feed implements OnInit{
           
           this.cargandoMas.set(false);
 
-          queueMicrotask(() => this.configurarObserver());
+          this.configurarObserver();
         },
         error: (err) => {
           this.error.set(
